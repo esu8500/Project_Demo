@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>eKart - Online Shopping</title>
+<style>
+  :root {
+    --primary: #2874f0;
+    --accent: #ff9f00;
+    --dark: #212121;
+    --gray: #666;
+    --light-bg: #f1f3f6;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
+  body { background: var(--light-bg); color: var(--dark); }
+
+  /* Header */
+  header {
+    background: var(--primary);
+    color: #fff;
+    padding: 14px 30px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .logo {
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+  }
+  .logo span { color: var(--accent); }
+  .search-bar {
+    flex: 1;
+    max-width: 550px;
+    display: flex;
+  }
+  .search-bar input {
+    flex: 1;
+    padding: 10px 14px;
+    border: none;
+    border-radius: 3px 0 0 3px;
+    font-size: 14px;
+    outline: none;
+  }
+  .search-bar button {
+    background: #fff;
+    border: none;
+    padding: 0 16px;
+    border-radius: 0 3px 3px 0;
+    cursor: pointer;
+    font-size: 16px;
+  }
+  .nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+  .nav-actions a {
+    color: #fff;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 15px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+  }
+  .cart-count {
+    background: var(--accent);
+    color: #fff;
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+  }
+
+  /* Categories strip */
+  .categories {
+    background: #fff;
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+    padding: 16px 10px;
+    flex-wrap: wrap;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  }
+  .categories div {
+    text-align: center;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--dark);
+    cursor: pointer;
+  }
+  .categories div .icon {
+    font-size: 28px;
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  /* Hero banner */
+  .hero {
+    background: linear-gradient(120deg, #2874f0, #56ccf2);
+    color: #fff;
+    text-align: center;
+    padding: 50px 20px;
+  }
+  .hero h1 { font-size: 34px; margin-bottom: 10px; }
+  .hero p { font-size: 16px; opacity: 0.9; }
+
+  /* Product grid */
+  main {
+    max-width: 1200px;
+    margin: 30px auto;
+    padding: 0 20px;
+  }
+  .section-title {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 16px;
+    color: var(--dark);
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 18px;
+  }
+  .card {
+    background: #fff;
+    border-radius: 6px;
+    padding: 16px;
+    text-align: center;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    transition: transform 0.15s, box-shadow 0.15s;
+    display: flex;
+    flex-direction: column;
+  }
+  .card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.12);
+  }
+  .card .emoji {
+    font-size: 60px;
+    margin-bottom: 12px;
+  }
+  .card h3 {
+    font-size: 15px;
+    margin-bottom: 6px;
+    min-height: 38px;
+  }
+  .price {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--dark);
+    margin-bottom: 4px;
+  }
+  .old-price {
+    text-decoration: line-through;
+    color: var(--gray);
+    font-size: 13px;
+    margin-left: 6px;
+    font-weight: 400;
+  }
+  .discount {
+    color: #388e3c;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+  .add-btn {
+    margin-top: auto;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    padding: 10px;
+    border-radius: 4px;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 14px;
+    letter-spacing: 0.4px;
+  }
+  .add-btn:hover { background: #e88f00; }
+  .add-btn.added { background: #388e3c; }
+
+  /* Cart drawer */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.4);
+    display: none;
+    z-index: 200;
+  }
+  .overlay.open { display: block; }
+  .cart-drawer {
+    position: fixed;
+    top: 0;
+    right: -400px;
+    width: 360px;
+    max-width: 90vw;
+    height: 100%;
+    background: #fff;
+    z-index: 201;
+    transition: right 0.25s ease;
+    display: flex;
+    flex-direction: column;
+    box-shadow: -3px 0 12px rgba(0,0,0,0.2);
+  }
+  .cart-drawer.open { right: 0; }
+  .cart-header {
+    background: var(--primary);
+    color: #fff;
+    padding: 18px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .cart-header button {
+    background: none;
+    border: none;
+    color: #fff;
+    font-size: 22px;
+    cursor: pointer;
+  }
+  .cart-items {
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px 20px;
+  }
+  .cart-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid #eee;
+    font-size: 14px;
+  }
+  .cart-item .name { font-weight: 600; flex: 1; }
+  .cart-item .qty-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 10px;
+  }
+  .cart-item .qty-controls button {
+    width: 22px;
+    height: 22px;
+    border: 1px solid #ccc;
+    background: #fff;
+    border-radius: 3px;
+    cursor: pointer;
+  }
+  .empty-cart {
+    text-align: center;
+    color: var(--gray);
+    margin-top: 60px;
+    font-size: 14px;
+  }
+  .cart-footer {
+    padding: 16px 20px;
+    border-top: 1px solid #eee;
+  }
+  .cart-total {
+    display: flex;
+    justify-content: space-between;
+    font-weight: 700;
+    font-size: 16px;
+    margin-bottom: 12px;
+  }
+  .checkout-btn {
+    width: 100%;
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    padding: 12px;
+    border-radius: 4px;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 15px;
+  }
+
+  footer {
+    background: #212121;
+    color: #ccc;
+    text-align: center;
+    padding: 24px 20px;
+    margin-top: 40px;
+    font-size: 13px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">e<span>Kart</span></div>
+  <div class="search-bar">
+    <input type="text" placeholder="Search for products, brands and more">
+    <button>🔍</button>
+  </div>
+  <div class="nav-actions">
+    <a>Login</a>
+    <a onclick="toggleCart(true)">🛒 Cart <span class="cart-count" id="cartCount">0</span></a>
+  </div>
+</header>
+
+<div class="categories">
+  <div><span class="icon">📱</span>Mobiles</div>
+  <div><span class="icon">💻</span>Electronics</div>
+  <div><span class="icon">👕</span>Fashion</div>
+  <div><span class="icon">🏠</span>Home</div>
+  <div><span class="icon">🧴</span>Beauty</div>
+  <div><span class="icon">🎮</span>Toys</div>
+  <div><span class="icon">📚</span>Books</div>
+</div>
+
+<div class="hero">
+  <h1>Big Savings Days</h1>
+  <p>Up to 70% off on Electronics, Fashion & more — Free delivery on orders above ₹499</p>
+</div>
+
+<main>
+  <div class="section-title">Trending Products</div>
+  <div class="grid" id="productGrid"></div>
+</main>
+
+<footer>
+  &copy; 2026 eKart Online Shopping. Demo application for illustration purposes only.
+</footer>
+
+<div class="overlay" id="overlay" onclick="toggleCart(false)"></div>
+<div class="cart-drawer" id="cartDrawer">
+  <div class="cart-header">
+    <span>My Cart</span>
+    <button onclick="toggleCart(false)">&times;</button>
+  </div>
+  <div class="cart-items" id="cartItems"></div>
+  <div class="cart-footer">
+    <div class="cart-total">
+      <span>Total</span>
+      <span id="cartTotal">₹0</span>
+    </div>
+    <button class="checkout-btn" onclick="alert('This is a demo — checkout is not implemented.')">Proceed to Checkout</button>
+  </div>
+</div>
+
+<script>
+const products = [
+  { id: 1, name: "Wireless Bluetooth Headphones", emoji: "🎧", price: 1299, old: 2499 },
+  { id: 2, name: "Smartwatch Series X", emoji: "⌚", price: 2999, old: 5999 },
+  { id: 3, name: "Men's Running Shoes", emoji: "👟", price: 1499, old: 2999 },
+  { id: 4, name: "4K Ultra HD Smart TV 43\"", emoji: "📺", price: 24999, old: 34999 },
+  { id: 5, name: "Laptop Backpack", emoji: "🎒", price: 899, old: 1499 },
+  { id: 6, name: "Digital Camera", emoji: "📷", price: 18999, old: 25999 },
+  { id: 7, name: "Cotton Casual Shirt", emoji: "👔", price: 599, old: 1199 },
+  { id: 8, name: "Bluetooth Speaker", emoji: "🔊", price: 1799, old: 2999 },
+  { id: 9, name: "Kitchen Mixer Grinder", emoji: "🍳", price: 2199, old: 3499 },
+  { id: 10, name: "Gaming Mouse", emoji: "🖱️", price: 799, old: 1499 },
+  { id: 11, name: "Sunglasses", emoji: "🕶️", price: 499, old: 999 },
+  { id: 12, name: "Coffee Maker", emoji: "☕", price: 1999, old: 3299 },
+];
+
+let cart = {};
+
+function formatINR(n) {
+  return "₹" + n.toLocaleString("en-IN");
+}
+
+function renderProducts() {
+  const grid = document.getElementById("productGrid");
+  grid.innerHTML = products.map(p => {
+    const discount = Math.round(((p.old - p.price) / p.old) * 100);
+    return `
+      <div class="card">
+        <div class="emoji">${p.emoji}</div>
+        <h3>${p.name}</h3>
+        <div class="price">${formatINR(p.price)}<span class="old-price">${formatINR(p.old)}</span></div>
+        <div class="discount">${discount}% off</div>
+        <button class="add-btn" id="btn-${p.id}" onclick="addToCart(${p.id})">ADD TO CART</button>
+      </div>`;
+  }).join("");
+}
+
+function addToCart(id) {
+  cart[id] = (cart[id] || 0) + 1;
+  const btn = document.getElementById("btn-" + id);
+  btn.textContent = "ADDED ✓";
+  btn.classList.add("added");
+  setTimeout(() => {
+    btn.textContent = "ADD TO CART";
+    btn.classList.remove("added");
+  }, 900);
+  updateCartUI();
+}
+
+function changeQty(id, delta) {
+  cart[id] = (cart[id] || 0) + delta;
+  if (cart[id] <= 0) delete cart[id];
+  updateCartUI();
+}
+
+function updateCartUI() {
+  const count = Object.values(cart).reduce((a, b) => a + b, 0);
+  document.getElementById("cartCount").textContent = count;
+
+  const itemsEl = document.getElementById("cartItems");
+  const ids = Object.keys(cart);
+  if (ids.length === 0) {
+    itemsEl.innerHTML = `<div class="empty-cart">Your cart is empty</div>`;
+    document.getElementById("cartTotal").textContent = formatINR(0);
+    return;
+  }
+
+  let total = 0;
+  itemsEl.innerHTML = ids.map(id => {
+    const p = products.find(x => x.id == id);
+    const qty = cart[id];
+    total += p.price * qty;
+    return `
+      <div class="cart-item">
+        <span class="name">${p.emoji} ${p.name}</span>
+        <div class="qty-controls">
+          <button onclick="changeQty(${p.id}, -1)">−</button>
+          <span>${qty}</span>
+          <button onclick="changeQty(${p.id}, 1)">+</button>
+        </div>
+        <span>${formatINR(p.price * qty)}</span>
+      </div>`;
+  }).join("");
+  document.getElementById("cartTotal").textContent = formatINR(total);
+}
+
+function toggleCart(open) {
+  document.getElementById("cartDrawer").classList.toggle("open", open);
+  document.getElementById("overlay").classList.toggle("open", open);
+}
+
+renderProducts();
+updateCartUI();
+</script>
+
+</body>
+</html>
